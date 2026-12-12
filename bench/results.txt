@@ -1,0 +1,140 @@
+# 2026-12-12 x86_64 Intel(R) Xeon(R) CPU E3-1275 v5 @ 3.60GHz
+# ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux]; node v20.19.2; spinel ed262c00; N=600 frames spread over the 64 s timeline
+== cruby run 1
+setup_ms 444.08
+frames 600
+ms_per_frame 9.613
+worst_frame_ms 50.03
+frame_checksum 15945611
+audio_ms 5205.19
+audio_samples 2822144
+audio_checksum 12770193
+== yjit run 1
+setup_ms 371.37
+frames 600
+ms_per_frame 8.472
+worst_frame_ms 41.785
+frame_checksum 15945611
+audio_ms 443.02
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-native run 1
+setup_ms 90.19
+frames 600
+ms_per_frame 0.348
+worst_frame_ms 1.222
+frame_checksum 15945611
+audio_ms 57.41
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-wasm-node run 1
+setup_ms 138.18
+frames 600
+ms_per_frame 0.784
+worst_frame_ms 4.192
+frame_checksum 15945611
+audio_ms 125.75
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-wasm-chromium run 1
+setup_ms 110.0
+frames 600
+ms_per_frame 0.736
+worst_frame_ms 2.6
+frame_checksum 15945611
+audio_ms 120.0
+audio_samples 2822144
+audio_checksum 12770193
+browser 148.0.7778.96
+== cruby run 2
+setup_ms 435.78
+frames 600
+ms_per_frame 8.76
+worst_frame_ms 29.848
+frame_checksum 15945611
+audio_ms 2151.84
+audio_samples 2822144
+audio_checksum 12770193
+== yjit run 2
+setup_ms 383.8
+frames 600
+ms_per_frame 10.399
+worst_frame_ms 50.677
+frame_checksum 15945611
+audio_ms 536.58
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-native run 2
+setup_ms 112.31
+frames 600
+ms_per_frame 0.421
+worst_frame_ms 1.404
+frame_checksum 15945611
+audio_ms 71.52
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-wasm-node run 2
+setup_ms 144.08
+frames 600
+ms_per_frame 0.96
+worst_frame_ms 4.951
+frame_checksum 15945611
+audio_ms 148.29
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-wasm-chromium run 2
+setup_ms 111.7
+frames 600
+ms_per_frame 0.74
+worst_frame_ms 2.7
+frame_checksum 15945611
+audio_ms 119.0
+audio_samples 2822144
+audio_checksum 12770193
+browser 148.0.7778.96
+== cruby run 3
+setup_ms 464.91
+frames 600
+ms_per_frame 8.829
+worst_frame_ms 43.995
+frame_checksum 15945611
+audio_ms 2023.62
+audio_samples 2822144
+audio_checksum 12770193
+== yjit run 3
+setup_ms 360.49
+frames 600
+ms_per_frame 8.497
+worst_frame_ms 42.104
+frame_checksum 15945611
+audio_ms 460.42
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-native run 3
+setup_ms 91.5
+frames 600
+ms_per_frame 0.362
+worst_frame_ms 1.329
+frame_checksum 15945611
+audio_ms 58.99
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-wasm-node run 3
+setup_ms 160.69
+frames 600
+ms_per_frame 0.816
+worst_frame_ms 3.212
+frame_checksum 15945611
+audio_ms 127.42
+audio_samples 2822144
+audio_checksum 12770193
+== spinel-wasm-chromium run 3
+setup_ms 112.6
+frames 600
+ms_per_frame 0.779
+worst_frame_ms 2.8
+frame_checksum 15945611
+audio_ms 123.0
+audio_samples 2822144
+audio_checksum 12770193
+browser 148.0.7778.96
