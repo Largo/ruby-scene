@@ -1,4 +1,3 @@
 node_modules/
 *.ppm
-site/*.wasm
-site/*.mjs
+/site/
