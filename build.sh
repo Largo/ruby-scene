@@ -15,7 +15,7 @@ mkdir -p "$B/gen" "$HERE/site"
 [ -f "$B/rt$RTOPT/rt.a" ] || docker run --rm -e OPT_LEVEL=$RTOPT -v "$SP":/sp:ro -v "$B":/b -v "$HERE":/p \
   emscripten/emsdk:4.0.23 sh /p/tools/build-rt.sh
 "$SP/spinel" intro.rb -c -o "$B/gen/bench.c" --force --int-overflow "$MODE" >/dev/null
-"$SP/spinel" web.rb -c -o "$B/gen/web.c" --force --int-overflow "$MODE" >/dev/null
+"$SP/spinel" web.rb -c -o "$B/gen/web.c" --force --int-overflow "$MODE" -D WEB >/dev/null
 docker run --rm -v "$SP":/sp:ro -v "$B":/b -v "$HERE":/p -w /b/gen emscripten/emsdk:4.0.23 sh -c "
 set -e
 INC='-I/sp/lib -I/sp/lib/regexp -I/sp/lib/regexp/shim'
@@ -24,7 +24,10 @@ LF='-sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=32MB -sSTACK_SIZE=1MB -Wl,--gc-sectio
 # the page's module: web.rb + host.c, entry points for JS
 emcc \$CF \$INC web.c /p/web/host.c /p/web/ucontext_stub.c /b/rt$RTOPT/rt.a -lm \$LF -sENVIRONMENT=web \
   -sEXPORTED_FUNCTIONS=_main,_rs_frame,_rs_screen,_rs_tape,_rs_tape_len -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAP16 \
-  -sINCOMING_MODULE_JS_API=print,printErr -o /b/gen/scene.mjs
+  -sINCOMING_MODULE_JS_API=print,printErr --closure 1 \
+  -sFILESYSTEM=0 -sERROR_ON_UNDEFINED_SYMBOLS=0 -o /b/gen/scene.mjs
+# (FILESYSTEM=0 leaves the runtime's file and socket syscalls without their JS side;
+#  the page module never reaches them: web.rb does no I/O, and the bench is pruned by -D WEB)
 # the bench: intro.rb alone, --bench N from the command line (node) or Module.arguments (browser)
 emcc \$CF \$INC bench.c /p/web/ucontext_stub.c /b/rt$RTOPT/rt.a -lm \$LF -sENVIRONMENT=web,node \
   -sINCOMING_MODULE_JS_API=arguments,print,printErr -o /b/gen/bench.mjs

@@ -1,6 +1,6 @@
 # A static server for site/ with the right MIME type for .wasm and .mjs: ruby tools/serve.rb [port]
 require "socket"
-root = File.expand_path("../site", __dir__)
+root = File.expand_path(ARGV[1] || "../site", ARGV[1] ? Dir.pwd : __dir__)
 port = (ARGV[0] || 8099).to_i
 types = { ".html" => "text/html", ".mjs" => "text/javascript", ".js" => "text/javascript", ".wasm" => "application/wasm",
           ".json" => "application/json", ".rb" => "text/plain; charset=utf-8", ".png" => "image/png", ".webm" => "video/webm", ".mp4" => "video/mp4" }

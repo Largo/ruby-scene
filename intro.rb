@@ -1003,63 +1003,70 @@ def setup
   build_melody
 end
 
-def now_ms
-  Process.clock_gettime(Process::CLOCK_MONOTONIC) * 1000.0
-end
+# The page's build passes -D WEB, so Spinel drops the bench (and with it puts,
+# Float and the clock) from the page's module. The defs sit inside the branch
+# too: a def left behind uncalled would widen frame's types (repros/).
+WEB = false unless defined?(WEB)
 
-def checksum(h)
-  i = 0
-  while i < N
-    h = (h * 31 + $fb[i]) & 0xFFFFFF
-    i += 7
+unless WEB
+  def now_ms
+    Process.clock_gettime(Process::CLOCK_MONOTONIC) * 1000.0
   end
-  h
-end
 
-# --bench N renders N frames spread over the whole timeline, without a screen.
-def bench(n, with_audio)
-  t0 = now_ms
-  setup
-  t1 = now_ms
-  sum = 0
-  total = 0.0
-  worst = 0.0
-  i = 0
-  while i < n
-    t = i * LENGTH / n
-    a = now_ms
-    frame(t)
-    d = now_ms - a
-    total += d
-    worst = d if d > worst
-    sum = checksum(sum)
-    i += 1
-  end
-  puts "setup_ms #{(t1 - t0).round(2)}"
-  puts "frames #{n}"
-  puts "ms_per_frame #{(total / n).round(3)}"
-  puts "worst_frame_ms #{worst.round(3)}"
-  puts "frame_checksum #{sum}"
-  if with_audio
-    out = Array.new(ROW, 0)
-    a = now_ms
-    h = 0
-    r = 0
-    while r < SONG_ROWS
-      song_row(r, out)
-      j = 0
-      while j < ROW
-        h = (h * 31 + out[j] + 32768) & 0xFFFFFF
-        j += 1
-      end
-      r += 1
+  def checksum(h)
+    i = 0
+    while i < N
+      h = (h * 31 + $fb[i]) & 0xFFFFFF
+      i += 7
     end
-    puts "audio_ms #{(now_ms - a).round(2)}"
-    puts "audio_samples #{SONG_ROWS * ROW}"
-    puts "audio_checksum #{h}"
+    h
   end
-end
 
-if ARGV.size > 0 && ARGV[0] == "--bench"
-  bench(ARGV.size > 1 ? ARGV[1].to_i : 240, ARGV.include?("--audio"))
+  # --bench N renders N frames spread over the whole timeline, without a screen.
+  def bench(n, with_audio)
+    t0 = now_ms
+    setup
+    t1 = now_ms
+    sum = 0
+    total = 0.0
+    worst = 0.0
+    i = 0
+    while i < n
+      t = i * LENGTH / n
+      a = now_ms
+      frame(t)
+      d = now_ms - a
+      total += d
+      worst = d if d > worst
+      sum = checksum(sum)
+      i += 1
+    end
+    puts "setup_ms #{(t1 - t0).round(2)}"
+    puts "frames #{n}"
+    puts "ms_per_frame #{(total / n).round(3)}"
+    puts "worst_frame_ms #{worst.round(3)}"
+    puts "frame_checksum #{sum}"
+    if with_audio
+      out = Array.new(ROW, 0)
+      a = now_ms
+      h = 0
+      r = 0
+      while r < SONG_ROWS
+        song_row(r, out)
+        j = 0
+        while j < ROW
+          h = (h * 31 + out[j] + 32768) & 0xFFFFFF
+          j += 1
+        end
+        r += 1
+      end
+      puts "audio_ms #{(now_ms - a).round(2)}"
+      puts "audio_samples #{SONG_ROWS * ROW}"
+      puts "audio_checksum #{h}"
+    end
+  end
+
+  if ARGV.size > 0 && ARGV[0] == "--bench"
+    bench(ARGV.size > 1 ? ARGV[1].to_i : 240, ARGV.include?("--audio"))
+  end
 end
