@@ -16,7 +16,7 @@ OUT=bench/results.txt
     echo "== cruby run $i";         ruby --disable-gems intro.rb --bench $N --audio
     echo "== yjit run $i";          ruby --disable-gems --yjit intro.rb --bench $N --audio
     echo "== spinel-native run $i"; "$B/native/intro" --bench $N --audio
-    echo "== spinel-wasm-node run $i"; node "$B/nb.mjs" "$PWD/site/bench.mjs" --bench $N --audio
+    echo "== spinel-wasm-node run $i"; node tools/node-bench.mjs site/bench.mjs --bench $N --audio
     echo "== spinel-wasm-chromium run $i"; NODE_PATH=/usr/local/lib/node_modules node tools/bench-chromium.mjs http://127.0.0.1:8099/bench.html $N
     # CRuby's own ruby.wasm (tools/measure-rubywasm.sh fetched it; npm i --ignore-scripts @ruby/wasm-wasi there)
     echo "== cruby-ruby.wasm-node run $i"; node --no-warnings tools/rubywasm-bench.mjs "$B/rubywasm/node_modules" \

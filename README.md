@@ -53,7 +53,7 @@ Other commands:
 ```sh
 ruby intro.rb --bench 600 --audio            # CRuby, also: ruby --yjit ...
 spinel intro.rb -o intro && ./intro --bench 600 --audio
-node -e '...' site/bench.mjs --bench 600     # see tools/bench.sh for the exact harness
+node tools/node-bench.mjs site/bench.mjs --bench 600 --audio   # Spinel wasm32 in node
 tools/bench.sh                               # all engines, 3 runs each -> bench/results.txt + table
 NODE_PATH=/usr/local/lib/node_modules node tools/check.mjs   # headless: fps, screenshots
 tools/record.sh                              # Playwright recording + soundtrack -> media/
