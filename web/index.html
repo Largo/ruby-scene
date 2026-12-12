@@ -9,7 +9,7 @@
   #stage { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 0fr; transition: grid-template-columns .35s ease; }
   body.split #stage { grid-template-columns: 1fr 1fr; }
   #view { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; }
-  canvas { image-rendering: pixelated; image-rendering: crisp-edges; aspect-ratio: 320 / 200; width: min(100%, calc(100vh * 1.6)); height: auto; display: block; box-shadow: 0 0 80px #ff2a6a22; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; aspect-ratio: 320 / 200; width: min(100%, calc(100vh * 1.6)); height: auto; display: block; }
   #src { overflow: hidden; min-width: 0; background: #0b0614; border-left: 1px solid #2a1840; position: relative; }
   #src pre { margin: 0; padding: 50vh 0; font-size: 12px; line-height: 16px; white-space: pre; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
   #src .ln { display: block; padding: 0 12px; color: #7a6a90; }
@@ -116,7 +116,7 @@ const tapeLen = M._rs_tape_len(), tapePtr = M._rs_tape();
 const tape = M.HEAP16.subarray(tapePtr >> 1, (tapePtr >> 1) + tapeLen);
 let ac, src, t0 = 0, running = false;
 const offset = +(new URLSearchParams(location.search).get('start') || 0); // seconds, for recording
-const ms = [], stamps = [];
+const ms = [], stamps = [], pm = [];
 function start() {
   if (!ac) ac = new AudioContext({ sampleRate: 44100 });
   const buf = ac.createBuffer(1, tapeLen, 44100);
@@ -143,16 +143,17 @@ function loop(now) {
   const code = M._rs_frame(t);
   const d = performance.now() - a;
   present();
+  pm.push(performance.now() - a - d); if (pm.length > 60) pm.shift();
   ms.push(d); if (ms.length > 60) ms.shift();
   stamps.push(now); if (stamps.length > 61) stamps.shift();
   const k = code & 15, prev = (code >> 4) - 1;
   mark(prev >= 0 ? [NAMES[k], NAMES[prev]] : [NAMES[k]]);
-  if (stamps.length > 1) {
+  if (stamps.length > 1 && t % 15 === 0) { // the meter's text 4 times a second: each change is a layout
     const fps = (stamps.length - 1) * 1000 / (stamps[stamps.length - 1] - stamps[0]);
     const avg = ms.reduce((x, y) => x + y, 0) / ms.length, worst = Math.max(...ms);
     $('hud').textContent = `${fps.toFixed(0)} fps   Ruby frame ${avg.toFixed(2)} ms (worst ${worst.toFixed(2)})\n` +
       `def ${NAMES[k]}${prev >= 0 ? ' ← ' + NAMES[prev] : ''}   t=${(t / 60).toFixed(1)} s`;
-    window.stats = { fps, avg, worst, t };
+    window.stats = { fps, avg, worst, t, present: pm.reduce((x, y) => x + y, 0) / pm.length };
   }
 }
 requestAnimationFrame(loop);

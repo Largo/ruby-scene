@@ -11,6 +11,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('console', m => console.log('console:', m.text()));
 page.on('pageerror', e => console.log('pageerror:', e.message));
 await page.goto(url);
+if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });
 await page.waitForFunction(() => window.sceneReady, null, { timeout: 30000 });
 await page.screenshot({ path: `${out}/start.png` });
 await page.click('#start');

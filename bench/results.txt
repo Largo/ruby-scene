@@ -1,140 +1,170 @@
 # 2026-12-12 x86_64 Intel(R) Xeon(R) CPU E3-1275 v5 @ 3.60GHz
 # ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux]; node v20.19.2; spinel ed262c00; N=600 frames spread over the 64 s timeline
 == cruby run 1
-setup_ms 444.08
+setup_ms 518.62
 frames 600
-ms_per_frame 9.613
-worst_frame_ms 50.03
+ms_per_frame 9.123
+worst_frame_ms 39.432
 frame_checksum 15945611
-audio_ms 5205.19
+audio_ms 2606.15
 audio_samples 2822144
 audio_checksum 12770193
 == yjit run 1
-setup_ms 371.37
+setup_ms 372.29
 frames 600
-ms_per_frame 8.472
-worst_frame_ms 41.785
+ms_per_frame 8.091
+worst_frame_ms 40.223
 frame_checksum 15945611
-audio_ms 443.02
+audio_ms 422.97
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-native run 1
-setup_ms 90.19
+setup_ms 86.88
 frames 600
-ms_per_frame 0.348
-worst_frame_ms 1.222
+ms_per_frame 0.34
+worst_frame_ms 1.131
 frame_checksum 15945611
-audio_ms 57.41
+audio_ms 55.78
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-wasm-node run 1
-setup_ms 138.18
+setup_ms 132.48
 frames 600
-ms_per_frame 0.784
-worst_frame_ms 4.192
+ms_per_frame 0.76
+worst_frame_ms 3.805
 frame_checksum 15945611
-audio_ms 125.75
+audio_ms 116.29
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-wasm-chromium run 1
-setup_ms 110.0
+setup_ms 100.4
 frames 600
-ms_per_frame 0.736
-worst_frame_ms 2.6
+ms_per_frame 0.72
+worst_frame_ms 2.5
 frame_checksum 15945611
-audio_ms 120.0
+audio_ms 114.4
 audio_samples 2822144
 audio_checksum 12770193
 browser 148.0.7778.96
-== cruby run 2
-setup_ms 435.78
+== cruby-ruby.wasm-node run 1
+setup_ms 3904.44
 frames 600
-ms_per_frame 8.76
-worst_frame_ms 29.848
+ms_per_frame 60.147
+worst_frame_ms 276.323
 frame_checksum 15945611
-audio_ms 2151.84
+audio_ms 12890.87
+audio_samples 2822144
+audio_checksum 12770193
+engine ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [wasm32-wasi]
+== cruby run 2
+setup_ms 429.85
+frames 600
+ms_per_frame 8.644
+worst_frame_ms 52.503
+frame_checksum 15945611
+audio_ms 2053.55
 audio_samples 2822144
 audio_checksum 12770193
 == yjit run 2
-setup_ms 383.8
+setup_ms 394.14
 frames 600
-ms_per_frame 10.399
-worst_frame_ms 50.677
+ms_per_frame 9.602
+worst_frame_ms 50.383
 frame_checksum 15945611
-audio_ms 536.58
+audio_ms 493.54
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-native run 2
-setup_ms 112.31
+setup_ms 92.28
 frames 600
-ms_per_frame 0.421
-worst_frame_ms 1.404
+ms_per_frame 0.383
+worst_frame_ms 1.617
 frame_checksum 15945611
-audio_ms 71.52
+audio_ms 66.82
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-wasm-node run 2
-setup_ms 144.08
+setup_ms 144.47
 frames 600
-ms_per_frame 0.96
-worst_frame_ms 4.951
+ms_per_frame 0.832
+worst_frame_ms 4.08
 frame_checksum 15945611
-audio_ms 148.29
+audio_ms 145.62
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-wasm-chromium run 2
-setup_ms 111.7
+setup_ms 119.8
 frames 600
-ms_per_frame 0.74
+ms_per_frame 0.795
 worst_frame_ms 2.7
 frame_checksum 15945611
-audio_ms 119.0
+audio_ms 126.3
 audio_samples 2822144
 audio_checksum 12770193
 browser 148.0.7778.96
-== cruby run 3
-setup_ms 464.91
+== cruby-ruby.wasm-node run 2
+setup_ms 4536.55
 frames 600
-ms_per_frame 8.829
-worst_frame_ms 43.995
+ms_per_frame 61.922
+worst_frame_ms 279.187
 frame_checksum 15945611
-audio_ms 2023.62
+audio_ms 12736.85
+audio_samples 2822144
+audio_checksum 12770193
+engine ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [wasm32-wasi]
+== cruby run 3
+setup_ms 408.6
+frames 600
+ms_per_frame 8.335
+worst_frame_ms 34.809
+frame_checksum 15945611
+audio_ms 1891.83
 audio_samples 2822144
 audio_checksum 12770193
 == yjit run 3
-setup_ms 360.49
+setup_ms 477.49
 frames 600
-ms_per_frame 8.497
-worst_frame_ms 42.104
+ms_per_frame 8.636
+worst_frame_ms 42.511
 frame_checksum 15945611
-audio_ms 460.42
+audio_ms 458.13
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-native run 3
-setup_ms 91.5
+setup_ms 89.12
 frames 600
-ms_per_frame 0.362
-worst_frame_ms 1.329
+ms_per_frame 0.337
+worst_frame_ms 1.131
 frame_checksum 15945611
-audio_ms 58.99
+audio_ms 57.67
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-wasm-node run 3
-setup_ms 160.69
+setup_ms 135.86
 frames 600
-ms_per_frame 0.816
-worst_frame_ms 3.212
+ms_per_frame 0.774
+worst_frame_ms 4.078
 frame_checksum 15945611
-audio_ms 127.42
+audio_ms 119.92
 audio_samples 2822144
 audio_checksum 12770193
 == spinel-wasm-chromium run 3
-setup_ms 112.6
+setup_ms 111.4
 frames 600
-ms_per_frame 0.779
-worst_frame_ms 2.8
+ms_per_frame 0.753
+worst_frame_ms 2.9
 frame_checksum 15945611
-audio_ms 123.0
+audio_ms 119.4
 audio_samples 2822144
 audio_checksum 12770193
 browser 148.0.7778.96
+== cruby-ruby.wasm-node run 3
+setup_ms 4263.35
+frames 600
+ms_per_frame 61.992
+worst_frame_ms 297.531
+frame_checksum 15945611
+audio_ms 12988.26
+audio_samples 2822144
+audio_checksum 12770193
+engine ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [wasm32-wasi]

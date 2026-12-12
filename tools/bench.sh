@@ -1,6 +1,6 @@
 #!/bin/sh
 # ms/frame of the same intro.rb on four engines, 3 runs each: CRuby, CRuby+YJIT,
-# Spinel native, Spinel wasm32 in node and in headless Chromium. Needs ./build.sh
+# Spinel native, Spinel wasm32 in node and in headless Chromium, and CRuby's ruby.wasm in node. Needs ./build.sh
 # done and tools/serve.rb running on :8099. Writes bench/results.txt.
 cd "$(dirname "$0")/.."
 N=${N:-600}
@@ -18,6 +18,9 @@ OUT=bench/results.txt
     echo "== spinel-native run $i"; "$B/native/intro" --bench $N --audio
     echo "== spinel-wasm-node run $i"; node "$B/nb.mjs" "$PWD/site/bench.mjs" --bench $N --audio
     echo "== spinel-wasm-chromium run $i"; NODE_PATH=/usr/local/lib/node_modules node tools/bench-chromium.mjs http://127.0.0.1:8099/bench.html $N
+    # CRuby's own ruby.wasm (tools/measure-rubywasm.sh fetched it; npm i --ignore-scripts @ruby/wasm-wasi there)
+    echo "== cruby-ruby.wasm-node run $i"; node --no-warnings tools/rubywasm-bench.mjs "$B/rubywasm/node_modules" \
+      "$B/rubywasm/x/package/dist/ruby+stdlib.wasm" intro.rb $N
   done
 } > $OUT 2>&1
 ruby tools/bench-table.rb $OUT
