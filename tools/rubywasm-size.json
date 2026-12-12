@@ -1,0 +1,5 @@
+{
+  "package": "@ruby/4.0-wasm-wasi@2.10.1",
+  "ruby.wasm": {"raw": 17219023, "gzip": 5092027},
+  "ruby+stdlib.wasm": {"raw": 32555374, "gzip": 10082145}
+}
