@@ -695,7 +695,7 @@ def title(buf, t)
   starfield(buf, t, 6)
   if t > 60
     w = text_width("RUBY//SCENE", 3)
-    draw_text(buf, "RUBY//SCENE", (W - w) / 2, 60, 3, PAL_COPPER, t < 180 ? 180 - t : 8, t)
+    draw_text(buf, "RUBY//SCENE", (W - w) / 2, 60, 3, PAL_COPPER, t < 180 ? 180 - t : 4, t)
   end
   if t > 200
     msg = "EVERY PIXEL. EVERY SAMPLE. RUBY."
@@ -779,6 +779,17 @@ def fade(buf, level)
   end
 end
 
+# A white flash, ab = 0..128: on the first beat of every bar, with the kick.
+def flash(buf, ab)
+  i = 0
+  while i < N
+    c = buf[i]
+    inv = 0xFFFFFF - c
+    buf[i] = c + ((((inv & 0xFF00FF) * ab) >> 7) & 0xFF00FF) + ((((inv & 0xFF00) * ab) >> 7) & 0xFF00)
+    i += 1
+  end
+end
+
 STARTS = [0, 4 * BAR, 8 * BAR, 12 * BAR, 16 * BAR, 20 * BAR, 26 * BAR, LENGTH]
 NAMES = ["title", "plasma", "rotozoom", "tunnel", "metaballs", "voxel", "finale"]
 
@@ -819,6 +830,8 @@ def frame(t)
     code |= (k - 1 + 1) << 4
   end
   scroller($fb, t - STARTS[1], 168) if t >= STARTS[1] && t < STARTS[6]
+  beat = t % BAR
+  flash($fb, (8 - beat) * 6) if beat < 8 && t >= STARTS[1] && t < STARTS[6]
   fade($fb, t * 128 / 60) if t < 60
   fade($fb, (LENGTH - t) * 128 / 120) if t > LENGTH - 120
   code
@@ -915,7 +928,7 @@ def song_row(r, out)
   end
   # drums: hats from bar 2, kick and snare from bar 4
   if bar >= 2 && bar < 31 && step % 2 == 0
-    CH[10] = 14000
+    CH[10] = 9000
     CH[11] = 7
   end
   if bar >= 4 && bar < 31
@@ -946,7 +959,7 @@ def synth(out, master, echo_fb)
   while i < ROW
     # lead: 25% square, low-passed, with an echo
     lp = (lp + li) & 0xFFFFFF
-    sq = lp < 0x400000 ? le >> 4 : -(le >> 4)
+    sq = lp < 0x400000 ? le >> 3 : -(le >> 3)
     low += (sq - low) >> 2
     le -= le >> 13
     echo = ECHO[ep]
