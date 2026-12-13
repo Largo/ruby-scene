@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUBY//SCENE: every pixel and every sample in Ruby</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05000c; color: #f4e9ff; font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 0fr; transition: grid-template-columns .35s ease; }
+  body.split #stage { grid-template-columns: 1fr 1fr; }
+  #view { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; aspect-ratio: 320 / 200; width: min(100%, calc(100vh * 1.6)); height: auto; display: block; }
+  #src { overflow: hidden; min-width: 0; background: #0b0614; border-left: 1px solid #2a1840; position: relative; }
+  #src pre { margin: 0; padding: 50vh 0; font-size: 12px; line-height: 16px; white-space: pre; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  #src .ln { display: block; padding: 0 12px; color: #7a6a90; }
+  #src .ln.on { color: #fff; background: linear-gradient(90deg, #cc113355, #cc113311); }
+  #src .ln.on2 { color: #d8c8f0; background: #ffffff0d; }
+  #src .ln .kw { color: #ff6a8a; } #src .ln .cm { color: #5a8a6a; } #src .ln .nu { color: #ffc070; } #src .ln .st { color: #8ae0d0; }
+  #src .ln.on .cm { color: #9ad0aa; }
+  #srchead { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 8px 12px; background: #0b0614ee; border-bottom: 1px solid #2a1840; color: #ffd27a; }
+  #hud { position: absolute; top: 10px; left: 12px; padding: 6px 10px; background: #000a; border-radius: 6px; font-size: 13px; pointer-events: none; white-space: pre; }
+  body.nohud #hud { display: none; }
+  #badge { position: absolute; right: 12px; bottom: 10px; padding: 6px 10px; background: #000a; border-radius: 6px; font-size: 12px; text-align: right; }
+  #badge a { color: #ffd27a; }
+  #start { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(circle at 50% 40%, #2a0a30, #05000c 70%); cursor: pointer; text-align: center; padding: 20px; }
+  #start h1 { margin: 0; font-size: clamp(28px, 7vw, 72px); letter-spacing: .04em; background: linear-gradient(180deg, #fff 0%, #ffe070 25%, #ff7020 50%, #d01050 70%, #6020c0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #start .go { font-size: 22px; padding: 12px 28px; border: 2px solid #ff4f8a; border-radius: 999px; color: #fff; animation: pulse 1.2s infinite; }
+  #start .facts { max-width: 640px; color: #cbb8e0; }
+  #start .facts b { color: #fff; }
+  #keys { color: #8a7aa0; font-size: 13px; }
+  @keyframes pulse { 50% { box-shadow: 0 0 30px #ff4f8a; } }
+  body.running #start { display: none; }
+</style>
+</head>
+<body class="">
+<div id="stage">
+  <div id="view">
+    <canvas id="c" width="320" height="200"></canvas>
+    <div id="hud">loading…</div>
+    <div id="badge"></div>
+  </div>
+  <div id="src"><div id="srchead">intro.rb</div><pre id="code"></pre></div>
+</div>
+<div id="start">
+  <h1>RUBY//SCENE</h1>
+  <div class="facts">A demoscene intro where <b>every pixel</b> and <b>every audio sample</b> is computed by
+    <b>one Ruby file</b>, compiled ahead of time by <b>Spinel</b> to WebAssembly.<br><span id="sizefact"></span></div>
+  <div class="go" id="go">loading…</div>
+  <div id="keys">S: show the Ruby source · H: hide the meter · F: full screen · R: restart</div>
+</div>
+<script type="module">
+import createScene from './scene.mjs';
+
+const NAMES = ['title', 'plasma', 'rotozoom', 'tunnel', 'metaballs', 'voxel', 'finale'];
+const LENGTH = 32 * 120;
+const kb = n => (n / 1024).toFixed(0) + ' KB';
+const mb = n => (n / 1048576).toFixed(1) + ' MB';
+const $ = id => document.getElementById(id);
+
+const [M, sizes, source] = await Promise.all([
+  createScene({ print: s => console.log(s), printErr: s => console.warn(s) }),
+  fetch('sizes.json').then(r => r.json()),
+  fetch('intro.rb').then(r => r.text()),
+]);
+window.scene = M;
+
+// sizes, measured at build time (tools/sizes.rb): what this page downloads, and ruby.wasm beside it
+const rw = sizes['ruby.wasm'];
+$('badge').innerHTML = `scene.wasm + scene.mjs: <b>${kb(sizes.total.gzip)}</b> gzip (${kb(sizes.total.raw)} raw)` +
+  (rw ? `<br>CRuby's ruby.wasm: ${mb(rw.gzip)} gzip (${mb(rw.raw)} raw)` : '') +
+  `<br><a href="intro.rb" target="_blank">intro.rb</a> · ${source.split('\n').length - (source.endsWith('\n') ? 1 : 0)} lines of Ruby`;
+$('sizefact').innerHTML = `The whole thing, runtime included: <b>${kb(sizes.total.gzip)}</b> gzip.`;
+
+// the source pane: intro.rb with each scene's method found by its def/end
+const lines = source.split('\n');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const hl = s => {
+  const i = s.indexOf('#');
+  let code = i >= 0 && !/["']/.test(s.slice(0, i)) ? s.slice(0, i) : s, cm = code === s ? '' : s.slice(code.length);
+  code = esc(code).replace(/("[^"]*")/g, '<span class="st">$1</span>')
+    .replace(/\b(def|end|while|if|elsif|else|return|do|module|require_relative)\b/g, '<span class="kw">$1</span>')
+    .replace(/\b(0x[0-9a-fA-F]+|\d+)\b/g, '<span class="nu">$1</span>');
+  return code + (cm ? `<span class="cm">${esc(cm)}</span>` : '');
+};
+$('code').innerHTML = lines.map((l, i) => `<span class="ln" id="L${i}">${String(i + 1).padStart(4)}  ${hl(l) || ' '}</span>`).join('');
+const range = {};
+for (const name of [...NAMES, 'scroller', 'starfield']) {
+  const a = lines.findIndex(l => l.startsWith(`def ${name}(`));
+  const b = lines.findIndex((l, i) => i > a && l === 'end');
+  range[name] = [a, b];
+}
+let marked = [];
+function mark(names) {
+  const key = names.join();
+  if (key === marked.key) return;
+  for (const el of document.querySelectorAll('.ln.on, .ln.on2')) el.className = 'ln';
+  names.forEach((n, j) => { const [a, b] = range[n]; for (let i = a; i <= b; i++) $('L' + i).className = 'ln ' + (j ? 'on2' : 'on'); });
+  const [a, b] = range[names[0]];
+  const mid = (a + b) / 2 * 16 + 16 * 0.5;
+  $('code').style.transform = `translateY(${-mid}px)`;
+  $('srchead').textContent = `intro.rb:${a + 1}  def ${lines[a].slice(4).replace(/\).*/, ')')}  (${b - a + 1} lines)`;
+  marked = names; marked.key = key;
+}
+
+// the screen: Ruby's frame, as RGBA bytes host.c laid out, into the canvas
+const ctx = $('c').getContext('2d');
+const img = ctx.createImageData(320, 200);
+const screenPtr = M._rs_screen();
+function present() {
+  img.data.set(M.HEAPU8.subarray(screenPtr, screenPtr + 320 * 200 * 4));
+  ctx.putImageData(img, 0, 0);
+}
+
+// the sound: Ruby rendered the whole soundtrack while the page loaded
+const tapeLen = M._rs_tape_len(), tapePtr = M._rs_tape();
+const tape = M.HEAP16.subarray(tapePtr >> 1, (tapePtr >> 1) + tapeLen);
+let ac, src, t0 = 0, running = false;
+const offset = +(new URLSearchParams(location.search).get('start') || 0); // seconds, for recording
+const ms = [], stamps = [], pm = [];
+function start() {
+  if (!ac) ac = new AudioContext({ sampleRate: 44100 });
+  const buf = ac.createBuffer(1, tapeLen, 44100);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < tapeLen; i++) ch[i] = tape[i] / 32768;
+  if (src) src.stop();
+  src = ac.createBufferSource();
+  src.buffer = buf; src.connect(ac.destination);
+  src.start(ac.currentTime + 0.05, offset);
+  t0 = ac.currentTime + 0.05 - offset;
+  running = true;
+  document.body.classList.add('running');
+  window.introStartedAt = performance.now() + 50;
+}
+let lastT = -1;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (!running) return;
+  const t = Math.max(0, Math.floor((ac.currentTime - t0 - (ac.outputLatency || 0)) * 60));
+  if (t >= LENGTH + 30) { running = false; document.body.classList.remove('running'); $('go').textContent = 'again ▶'; return; }
+  if (t === lastT) return;
+  lastT = t;
+  const a = performance.now();
+  const code = M._rs_frame(t);
+  const d = performance.now() - a;
+  present();
+  pm.push(performance.now() - a - d); if (pm.length > 60) pm.shift();
+  ms.push(d); if (ms.length > 60) ms.shift();
+  stamps.push(now); if (stamps.length > 61) stamps.shift();
+  const k = code & 15, prev = (code >> 4) - 1;
+  mark(prev >= 0 ? [NAMES[k], NAMES[prev]] : [NAMES[k]]);
+  if (stamps.length > 1 && t % 15 === 0) { // the meter's text 4 times a second: each change is a layout
+    const fps = (stamps.length - 1) * 1000 / (stamps[stamps.length - 1] - stamps[0]);
+    const avg = ms.reduce((x, y) => x + y, 0) / ms.length, worst = Math.max(...ms);
+    $('hud').textContent = `${fps.toFixed(0)} fps   Ruby frame ${avg.toFixed(2)} ms (worst ${worst.toFixed(2)})\n` +
+      `def ${NAMES[k]}${prev >= 0 ? ' ← ' + NAMES[prev] : ''}   t=${(t / 60).toFixed(1)} s`;
+    window.stats = { fps, avg, worst, t, present: pm.reduce((x, y) => x + y, 0) / pm.length };
+  }
+}
+requestAnimationFrame(loop);
+$('go').textContent = 'click to start ▶';
+$('start').addEventListener('click', start);
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 's') document.body.classList.toggle('split');
+  else if (k === 'h') document.body.classList.toggle('nohud');
+  else if (k === 'f') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+  else if (k === 'r') start();
+  else if (k === ' ' && !running) start();
+});
+window.sceneReady = true;
+</script>
+</body>
+</html>
