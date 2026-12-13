@@ -7,6 +7,8 @@ compiler) turns it into C, and emcc turns that C into a WebAssembly module
 of **142,269 bytes gzip**, Spinel's runtime included. That's 139 KiB for the
 `.wasm` and the `.js` loader together.
 
+**Watch it: https://largo.github.io/ruby-scene/** (click to start; S shows the source, needs a browser with WebAssembly and Web Audio)
+
 ![the scenes](docs/scenes.png)
 
 64 seconds, six scenes with crossfades: a starfield title, a plasma, a

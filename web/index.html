@@ -68,7 +68,7 @@ window.scene = M;
 const rw = sizes['ruby.wasm'];
 $('badge').innerHTML = `scene.wasm + scene.mjs: <b>${kb(sizes.total.gzip)}</b> gzip (${kb(sizes.total.raw)} raw)` +
   (rw ? `<br>CRuby's ruby.wasm: ${mb(rw.gzip)} gzip (${mb(rw.raw)} raw)` : '') +
-  `<br><a href="intro.rb" target="_blank">intro.rb</a> · ${source.split('\n').length} lines of Ruby`;
+  `<br><a href="intro.rb" target="_blank">intro.rb</a> · ${source.split('\n').length - (source.endsWith('\n') ? 1 : 0)} lines of Ruby`;
 $('sizefact').innerHTML = `The whole thing, runtime included: <b>${kb(sizes.total.gzip)}</b> gzip.`;
 
 // the source pane: intro.rb with each scene's method found by its def/end
